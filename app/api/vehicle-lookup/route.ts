@@ -16,12 +16,14 @@ export async function GET(req: Request) {
   const limited = await limitByIp(req.headers, "vehicle-lookup", 20, 10 * 60_000)
   if (limited) return limited
 
-  // DVSA first (it has the model); DVLA covers vehicles with no MOT history yet, or DVSA being down.
-  let result = await lookupMotHistory(reg)
-  if (!result.ok && dvlaOn) {
-    const fallback = await lookupDvla(reg)
-    if (fallback.ok || result.reason === "UNAVAILABLE" || fallback.reason === "NOT_FOUND") result = fallback
+  // DVSA first (it has the model); DVLA covers vehicles with no MOT history yet, or DVSA being down. Both run together:
+  // DVLA also adds tax, engine size and CO2, which DVSA doesn't have.
+  const [mot, dvla] = await Promise.all([lookupMotHistory(reg), dvlaOn ? lookupDvla(reg) : null])
+  let result = mot
+  if (!result.ok && dvla) {
+    if (dvla.ok || result.reason === "UNAVAILABLE" || dvla.reason === "NOT_FOUND") result = dvla
   }
+  const extra = dvla?.ok ? dvla.vehicle : null
   if (!result.ok) {
     if (result.reason === "UNAVAILABLE") return NextResponse.json({ available: false })
     if (result.reason === "NOT_FOUND") return NextResponse.json({ available: true, found: false })
@@ -37,11 +39,18 @@ export async function GET(req: Request) {
       model: v.model,
       year: v.year,
       fuel: v.fuel,
-      colour: v.colour,
+      colour: v.colour ?? extra?.colour ?? null,
       motExpiry: v.motExpiry,
       mileage: v.latestMileage,
+      engineCc: extra?.engineCc ?? null,
+      co2: extra?.co2 ?? null,
+      firstRegistered: extra?.firstRegistered ?? null,
+      taxStatus: extra?.taxStatus ?? null,
+      taxDue: extra?.taxDue ?? null,
+      motStatus: extra?.motStatus ?? null,
+      bodyType: extra?.bodyType ?? null,
     },
     recentTests: v.tests.slice(0, 3),
     adviceDescription: advisoryDescription(v),
-  })
+  }, { headers: { "Cache-Control": "private, max-age=3600" } })
 }

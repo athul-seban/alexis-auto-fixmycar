@@ -41,6 +41,13 @@ export async function lookupDvla(registration: string): Promise<LookupResult> {
       motExpiry: toIsoDate(v.motExpiryDate),
       latestMileage: null,
       tests: [],
+      engineCc: typeof v.engineCapacity === "number" ? v.engineCapacity : null,
+      co2: typeof v.co2Emissions === "number" ? v.co2Emissions : null,
+      firstRegistered: typeof v.monthOfFirstRegistration === "string" ? v.monthOfFirstRegistration.slice(0, 7) : null,
+      taxStatus: typeof v.taxStatus === "string" ? v.taxStatus : null,
+      taxDue: toIsoDate(v.taxDueDate),
+      motStatus: typeof v.motStatus === "string" ? v.motStatus : null,
+      bodyType: titleCase(v.wheelplan),
     }
     return { ok: true, vehicle }
   } catch (err) {

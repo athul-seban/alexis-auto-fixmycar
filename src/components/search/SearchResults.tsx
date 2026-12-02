@@ -5,6 +5,7 @@ import Link from "next/link"
 import { Search, MapPin, Car, Shield, AlertCircle, SlidersHorizontal, ChevronDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { GarageCard } from "@/components/search/GarageCard"
+import { VehicleDetailsCard } from "@/components/search/VehicleDetailsCard"
 import { PriceGuidanceNote } from "@/components/search/PriceGuidanceNote"
 import { Pagination } from "@/components/ui/pagination"
 import { useUrlParams } from "@/hooks/use-url-params"
@@ -139,6 +140,14 @@ export function SearchResults() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        {registration && (
+          <div className="mb-6">
+            <VehicleDetailsCard
+              registration={registration}
+              fallback={{ make: searchParams.get("make"), model: searchParams.get("model"), year: searchParams.get("year"), fuel: searchParams.get("fuel") }}
+            />
+          </div>
+        )}
         <div className="flex flex-col lg:flex-row gap-6">
           {/* Sidebar Filters */}
           <aside className="lg:w-64 flex-shrink-0">

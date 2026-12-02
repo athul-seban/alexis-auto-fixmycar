@@ -52,7 +52,7 @@ export function Topbar({ nav, user, onOpenMenu, sidebarCollapsed, onToggleSideba
         <Link
           href="/"
           aria-label="Back to site"
-          className="flex h-10 items-center gap-1.5 rounded-xl px-2.5 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800"
+          className="hidden h-10 sm:flex items-center gap-1.5 rounded-xl px-2.5 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800"
         >
           <ArrowLeft className="h-5 w-5" aria-hidden />
           <span className="hidden sm:inline">Back to site</span>
@@ -63,7 +63,7 @@ export function Topbar({ nav, user, onOpenMenu, sidebarCollapsed, onToggleSideba
             aria-label="Settings"
             aria-current={settingsActive ? "page" : undefined}
             className={cn(
-              "flex h-10 w-10 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800",
+              "hidden h-10 w-10 items-center justify-center rounded-xl text-slate-600 sm:flex transition-colors hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800",
               settingsActive && "bg-slate-100 dark:bg-slate-800"
             )}
           >
@@ -73,7 +73,7 @@ export function Topbar({ nav, user, onOpenMenu, sidebarCollapsed, onToggleSideba
         <ThemeToggle />
         <NotificationBell />
 
-        <div className="ml-1 border-l border-slate-200 pl-2 dark:border-white/10 sm:pl-3">
+        <div className="ml-0.5 border-l border-slate-200 pl-1.5 dark:border-white/10 sm:pl-3">
           <DropdownMenu.Root modal={false}>
             <DropdownMenu.Trigger
               aria-label="Account menu"
@@ -99,6 +99,12 @@ export function Topbar({ nav, user, onOpenMenu, sidebarCollapsed, onToggleSideba
                 <DropdownMenu.Item asChild>
                   <Link href={nav.accountHref} className={MENU_ITEM}>
                     <UserRound className="h-4 w-4" /> My account
+                  </Link>
+                </DropdownMenu.Item>
+                {/* On phones the top bar has no room for these, so they live here. */}
+                <DropdownMenu.Item asChild>
+                  <Link href="/" className={cn(MENU_ITEM, "sm:hidden")}>
+                    <ArrowLeft className="h-4 w-4" /> Back to site
                   </Link>
                 </DropdownMenu.Item>
                 {nav.settingsHref && nav.settingsHref !== nav.accountHref && (

@@ -31,9 +31,24 @@ export function NotificationBell() {
   }, [])
 
   useEffect(() => {
-    load()
-    const interval = setInterval(load, 30000)
-    return () => clearInterval(interval)
+    // Every poll is a database query, so only poll while someone can see the page (a background tab costs nothing),
+    // and catch up straight away when they come back.
+    let lastLoad = 0
+    const loadIfVisible = () => {
+      if (document.visibilityState !== "visible") return
+      lastLoad = Date.now()
+      load()
+    }
+    const onVisible = () => {
+      if (document.visibilityState === "visible" && Date.now() - lastLoad > 15_000) loadIfVisible()
+    }
+    loadIfVisible()
+    const interval = setInterval(loadIfVisible, 60_000)
+    document.addEventListener("visibilitychange", onVisible)
+    return () => {
+      clearInterval(interval)
+      document.removeEventListener("visibilitychange", onVisible)
+    }
   }, [load])
 
   const markAllRead = async () => {

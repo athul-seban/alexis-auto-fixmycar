@@ -133,7 +133,8 @@ export function PortalShell({ portal, user, identity, badges, garageStatus, acce
         <div className="flex min-w-0 flex-1 flex-col">
           {/* Keyed by location: switching remounts the bell and the page, so nothing shows the previous location's data. */}
           <Topbar key={`top-${activeLocationId}`} nav={nav} user={user} onOpenMenu={() => setMobileOpen(true)} sidebarCollapsed={collapsed} onToggleSidebar={() => setCollapsed(!collapsed)} />
-          <main id="portal-main" tabIndex={-1} className="flex-1 overflow-y-auto focus:outline-none print:overflow-visible">
+          {/* tabIndex 0: the main area scrolls, and a page with nothing focusable in it (e.g. Activity) must still be scrollable by keyboard. */}
+          <main id="portal-main" tabIndex={0} aria-label="Page content" className="flex-1 overflow-y-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-orange-400 print:overflow-visible">
             <div key={`page-${activeLocationId}`} className="w-full px-4 py-6 sm:px-6 lg:px-8">
               {garageStatus && <StatusBanner status={garageStatus} />}
               {allowed ? children : null}

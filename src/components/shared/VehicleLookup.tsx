@@ -13,6 +13,13 @@ export interface LookedUpVehicle {
   colour: string | null
   motExpiry: string | null
   mileage: number | null
+  engineCc?: number | null
+  co2?: number | null
+  firstRegistered?: string | null
+  taxStatus?: string | null
+  taxDue?: string | null
+  motStatus?: string | null
+  bodyType?: string | null
 }
 
 interface LookupResponse {

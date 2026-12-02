@@ -39,7 +39,7 @@ test.describe("overview pages", () => {
 
   test("garage overview shows today's bookings and the profile checklist", async ({ page }) => {
     await login(page, "garage")
-    await expect(page.getByRole("heading", { name: "Today's bookings" })).toBeVisible()
+    await expect(page.getByRole("heading", { name: /Today['’]s bookings/ })).toBeVisible()
     await expect(page.getByRole("heading", { name: "Profile checklist" })).toBeVisible()
     await expect(page.getByRole("heading", { name: "Your plan" })).toBeVisible()
     await expect(page.getByText("Booked, next 7 days")).toBeVisible()

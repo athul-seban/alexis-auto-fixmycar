@@ -7,6 +7,7 @@ import { useT } from "@/lib/i18n/client"
 import type { MessageKey } from "@/lib/i18n/messages/en"
 import { isPlausibleVrm, normaliseVrm } from "@/lib/portal/vrm"
 import type { LookedUpVehicle } from "@/components/shared/VehicleLookup"
+import { lookupVehicleCached } from "@/lib/vehicle-lookup-client"
 
 // Service codes (match /search?service=) with the emoji shown in the dropdown; the names come from the translations.
 const services = [
@@ -44,15 +45,15 @@ export function HeroSearch() {
   useEffect(() => {
     const reg = normaliseVrm(registration)
     if (reg.length < 5 || !isPlausibleVrm(reg)) return
-    const ctrl = new AbortController()
+    let cancelled = false
     const timer = setTimeout(() => {
-      fetch(`/api/vehicle-lookup?reg=${encodeURIComponent(reg)}`, { signal: ctrl.signal })
-        .then((r) => (r.ok ? r.json() : null))
-        .then((d) => setVehicle(d?.found && d.vehicle ? (d.vehicle as LookedUpVehicle) : null))        .catch(() => {})
+      lookupVehicleCached(reg).then((v) => {
+        if (!cancelled) setVehicle(v)
+      })
     }, 600)
     return () => {
+      cancelled = true
       clearTimeout(timer)
-      ctrl.abort()
     }
   }, [registration])
 

@@ -53,6 +53,15 @@ export interface MotVehicle {
   motExpiry: string | null
   latestMileage: number | null
   tests: MotTest[]
+  /** Extra registration details, only from DVLA's Vehicle Enquiry Service. */
+  engineCc?: number | null
+  co2?: number | null
+  /** yyyy-mm (DVLA gives the month only). */
+  firstRegistered?: string | null
+  taxStatus?: string | null
+  taxDue?: string | null
+  motStatus?: string | null
+  bodyType?: string | null
 }
 
 type Json = Record<string, unknown>

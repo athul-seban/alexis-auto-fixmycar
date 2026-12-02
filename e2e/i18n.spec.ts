@@ -104,7 +104,7 @@ test.describe("editing content as an admin", () => {
 
   test("a legal page is a 404 until published, then appears in the footer and renders safely", async ({ page }) => {
     await login(page, "admin")
-    const publish = (text: string) => page.request.put("/api/admin/content", { data: { key: "legal.privacy.body", locale: "en", action: "publish", text } })
+    const publish = (text: string) => page.request.put("/api/admin/content", { data: { key: "legal.privacy.body", locale: "en", action: "publish", text, confirmedReviewed: true } })
     try {
       expect((await page.request.get("/privacy")).status()).toBe(404)
       expect((await publish("## What we collect\n\nYour name and <script>alert(1)</script> email.\n\n- Item one\n- [A link](javascript:alert(1))")).ok()).toBe(true)
